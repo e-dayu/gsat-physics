@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>光的繞射｜互動視覺化實驗室</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            lab: {
+              bg: '#0b1120',
+              card: '#111827',
+              border: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: "Noto Sans TC", Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Custom Touch-Friendly Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.18);
+    }
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.75);
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
+    }
+    input[type="range"].rose-slider::-webkit-slider-thumb {
+      background: #fb7185;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.75);
+    }
+
+    /* Hide scrollbar for nav pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Canvas container styling */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: #060a14;
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <a href="index.html?openExternalBrowser=1" class="shrink-0 text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 hover:text-cyan-300 hover:border-cyan-500/60 transition">← 清單</a>
+          <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+          <h1 class="text-lg md:text-xl font-bold tracking-wide text-white">
+            光的繞射 <span class="text-cyan-400 font-normal">| 互動視覺化實驗室</span>
+          </h1>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 md:hidden">高中物理</span>
+      </div>
+      <!-- 5 Quick-Jump Pills -->
+      <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+        <a href="#sec1" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-800/90 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 border border-slate-700/80 transition">1. 名詞動態圖鑑</a>
+        <a href="#sec2" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-800/90 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 border border-slate-700/80 transition">2. 雷射與水波</a>
+        <a href="#sec3" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-800/90 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 border border-slate-700/80 transition">3. 狹縫形狀實驗</a>
+        <a href="#sec4" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-800/90 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 border border-slate-700/80 transition">4. 亮暗條紋原理</a>
+        <a href="#sec5" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-slate-800/90 hover:bg-cyan-500/20 text-slate-200 hover:text-cyan-300 border border-slate-700/80 transition">5. 觀念小測驗</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Intro -->
+  <section class="max-w-6xl mx-auto px-4 pt-8 pb-4">
+    <div class="glass-card rounded-2xl p-6 md:p-8 border-cyan-500/20 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold mb-3">
+          <span>高中物理・電與磁的統一</span>
+          <span>•</span>
+          <span>七、光的繞射</span>
+        </div>
+        <h2 class="text-2xl md:text-3xl font-black text-white leading-snug mb-3">
+          課本看不懂沒關係，直接「動手玩」就秒懂！
+        </h2>
+        <p class="text-slate-300 text-base md:text-lg leading-relaxed max-w-3xl">
+          為什麼垂直的細縫，打雷射光後會變成<strong class="text-cyan-300">橫向的光條</strong>？為什麼課本要用<strong class="text-emerald-300">水波</strong>來畫光？這份互動實驗室把課本兩頁的抽象圖全部變成即時動畫，拖曳滑桿就能親眼看見光的波動秘密！
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 space-y-12 pb-20">
+
+    <!-- =========================================================
+         SECTION 1: 課本名詞動態圖鑑
+         ========================================================= -->
+    <section id="sec1" class="scroll-mt-24">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <span class="text-cyan-400 font-bold text-sm tracking-wider uppercase">Section 01</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-0.5">課本名詞動態圖鑑</h2>
+        </div>
+        <button id="toggleAllAnimBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-medium text-cyan-300 transition active:scale-95">
+          ⏸ 暫停全部動畫
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Card 1: 繞射與波長 vs 尺度 -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">1. 繞射 (Diffraction) 與 波長 vs 尺度</h3>
+              <span id="diffStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                繞射顯著！
+              </span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              波遇到<strong class="text-white">缺口</strong>或<strong class="text-white">障礙物</strong>時，不會只走直線，而是會繞過邊緣轉彎。當缺口/障礙物寬度與<strong class="text-cyan-300">波長 λ</strong>差不多大時，繞射最明顯！
+            </p>
+            <!-- Mode Toggle -->
+            <div class="flex gap-2 mb-3">
+              <button id="modeSlitBtn" class="flex-1 py-2 rounded-xl text-sm font-bold bg-cyan-500/25 text-cyan-300 border border-cyan-400/60 transition">
+                單狹縫缺口
+              </button>
+              <button id="modeObsBtn" class="flex-1 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 transition">
+                障礙物
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-box h-52">
+            <canvas id="canvasDiff"></canvas>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 pt-1">
+            <div>
+              <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                <span id="diffWidthLabel">缺口寬度</span>
+                <span id="diffWidthVal" class="font-mono text-cyan-300 font-bold">28 px</span>
+              </div>
+              <input id="diffWidthSlider" type="range" min="14" max="110" value="28" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                <span>波長 λ</span>
+                <span id="diffLambdaVal" class="font-mono text-emerald-300 font-bold">24 px</span>
+              </div>
+              <input id="diffLambdaSlider" type="range" min="12" max="42" value="24" class="emerald-slider" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: 惠更斯原理與子波 -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">2. 惠更斯原理與子波 (Huygens' Principle)</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">波前包絡面</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              波前上的每一點，都可以看成新的<strong class="text-amber-300">點波源</strong>，不斷向外發出半圓形的<strong class="text-cyan-300">子波</strong>；所有子波最外緣連起來的切線（包絡面），就是下一個時刻的新波前！
+            </p>
+          </div>
+
+          <div class="canvas-box h-56">
+            <canvas id="canvasHuygens"></canvas>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400 bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+              <span>狹縫內點波源</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-0.5 bg-cyan-400/60 inline-block"></span>
+              <span>半圓子波</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-1 bg-emerald-400 rounded inline-block"></span>
+              <span>新波前 (包絡面)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: 建設性干涉 vs 破壞性干涉 -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">3. 建設性干涉 vs 破壞性干涉</h3>
+              <span id="interfBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/40">
+                建設性干涉（亮紋）
+              </span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              當兩道波重疊時，振幅會直接相加：<strong class="text-pink-300">波峰遇波峰</strong>會變超強（亮紋）；<strong class="text-slate-400">波峰遇波谷</strong>會互相抵銷變平（暗紋）！
+            </p>
+            <div class="flex gap-2 mb-2">
+              <button id="btnConstructive" class="flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-pink-500/20 text-pink-300 border border-pink-400/50 transition active:scale-95">
+                同相（峰遇峰 → 亮紋）
+              </button>
+              <button id="btnDestructive" class="flex-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 transition active:scale-95">
+                反相（峰遇谷 → 暗紋）
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-box h-52">
+            <canvas id="canvasInterf"></canvas>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+              <span>兩波相位差</span>
+              <span id="phaseVal" class="font-mono text-pink-300 font-bold">0° (0 λ)</span>
+            </div>
+            <input id="phaseSlider" type="range" min="0" max="360" value="0" class="rose-slider" />
+          </div>
+        </div>
+
+        <!-- Card 4: 生活中的干涉與繞射（結構色） -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-white">4. 生活中的干涉與繞射（結構色）</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">角度變色</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-3">
+              光碟片、路面油漬、蜂鳥羽毛的七彩不是顏料，而是表面的<strong class="text-amber-300">微細結構</strong>讓不同顏色的光在不同角度產生干涉與繞射！
+            </p>
+          </div>
+
+          <div class="canvas-box h-52">
+            <canvas id="canvasLife"></canvas>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+              <span>拖曳改變觀察角度</span>
+              <span id="angleVal" class="font-mono text-amber-300 font-bold">35°</span>
+            </div>
+            <input id="angleSlider" type="range" min="0" max="90" value="35" class="amber-slider" />
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: 疑問破解 ① — 雷射光特性？為何課本用水波畫？
+         ========================================================= -->
+    <section id="sec2" class="scroll-mt-24">
+      <div class="mb-5">
+        <span class="text-emerald-400 font-bold text-sm tracking-wider uppercase">Section 02 • 疑問破解 ①</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-0.5">雷射光有什麼特別？為何課本用水波畫，不是球面波？</h2>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 md:p-6 space-y-6">
+        <!-- Split-Screen Comparison -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Left: Bulb -->
+          <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-amber-300 text-base">💡 一般燈泡（點光源）</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">雜亂無章</span>
+            </div>
+            <div class="canvas-box h-48">
+              <canvas id="canvasBulb"></canvas>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded-md bg-slate-800 text-slate-300">❌ 多色混合（各種波長）</span>
+              <span class="px-2 py-1 rounded-md bg-slate-800 text-slate-300">❌ 非同調（步伐不一致）</span>
+              <span class="px-2 py-1 rounded-md bg-slate-800 text-slate-300">❌ 向四面八方球面擴散</span>
+            </div>
+          </div>
+
+          <!-- Right: Laser -->
+          <div class="bg-slate-900/70 rounded-xl p-4 border border-emerald-500/30 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-emerald-300 text-base">🔦 雷射光（Laser）</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">整齊劃一</span>
+            </div>
+            <div class="canvas-box h-48">
+              <canvas id="canvasLaser"></canvas>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2 py-1 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">✅ 單色性（單一波長）</span>
+              <span class="px-2 py-1 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">✅ 同調性（波峰對齊波峰）</span>
+              <span class="px-2 py-1 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">✅ 高準直性（平行前進）</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini-animation: 3D Spherical -> 2D Plane Water Wave -->
+        <div class="bg-slate-900/60 rounded-xl p-5 border border-cyan-500/25">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-white">🌊 為什麼課本用「2D 平面水波」來代表光？</h3>
+              <p class="text-sm text-slate-300 mt-1">
+                兩個原因：① 光的波長只有約 <strong class="text-cyan-300">500 奈米</strong>（頭髮寬度的百分之一），肉眼根本看不到波紋，所以借用水波來類比。② 即使是球面波，只要<strong class="text-emerald-300">離光源夠遠</strong>，局部看起來就會變成筆直的「平面波」（就像地球是圓的，但我們站著看地面是平的）！
+              </p>
+            </div>
+          </div>
+
+          <div class="canvas-box h-44 mb-4">
+            <canvas id="canvasSphereToPlane"></canvas>
+          </div>
+
+          <div class="max-w-xl mx-auto">
+            <div class="flex justify-between text-xs sm:text-sm text-slate-300 mb-1.5">
+              <span>拉遠距離 / 放大檢視狹縫區</span>
+              <span id="zoomLabel" class="font-bold text-cyan-300">近距離（明顯球面弧度）</span>
+            </div>
+            <input id="zoomSlider" type="range" min="0" max="100" value="10" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: 疑問破解 ② — 垂直狹縫為何出現「橫向」光？ (HERO LAB)
+         ========================================================= -->
+    <section id="sec3" class="scroll-mt-24">
+      <div class="mb-5">
+        <span class="text-rose-400 font-bold text-sm tracking-wider uppercase">Section 03 • 疑問破解 ② (核心實驗)</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-0.5">垂直狹縫為何出現「橫向」光？換成橫縫或圓孔呢？</h2>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 md:p-6 border-cyan-500/30 space-y-6">
+        <!-- Controls Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+          <!-- Aperture Shape Segmented Buttons -->
+          <div class="lg:col-span-5">
+            <label class="block text-xs font-semibold text-slate-400 mb-2">1. 選擇縫隙／孔洞形狀</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-shape="vertical" class="shape-btn py-2.5 px-2 rounded-xl text-sm font-bold bg-cyan-500/25 text-cyan-300 border border-cyan-400/70 transition active:scale-95">
+                垂直單狹縫 ( | )
+              </button>
+              <button data-shape="horizontal" class="shape-btn py-2.5 px-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95">
+                水平單狹縫 ( — )
+              </button>
+              <button data-shape="pinhole" class="shape-btn py-2.5 px-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95">
+                單點圓孔 ( • )
+              </button>
+            </div>
+          </div>
+
+          <!-- Laser Color Selector -->
+          <div class="lg:col-span-3">
+            <label class="block text-xs font-semibold text-slate-400 mb-2">2. 雷射光顏色 (波長)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-color="red" class="color-btn py-2 rounded-xl text-xs font-bold bg-slate-800 text-rose-400 border border-slate-700 transition">
+                紅 650nm
+              </button>
+              <button data-color="green" class="color-btn py-2 rounded-xl text-xs font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/70 transition">
+                綠 532nm
+              </button>
+              <button data-color="violet" class="color-btn py-2 rounded-xl text-xs font-bold bg-slate-800 text-violet-400 border border-slate-700 transition">
+                紫 405nm
+              </button>
+            </div>
+          </div>
+
+          <!-- Aperture Width Slider -->
+          <div class="lg:col-span-4">
+            <div class="flex justify-between text-xs font-semibold text-slate-300 mb-2">
+              <span>3. 縫隙／孔徑寬度 a</span>
+              <span id="slitWidthText" class="font-mono text-cyan-300">極窄（強烈繞射）</span>
+            </div>
+            <input id="slitWidthSlider" type="range" min="15" max="100" value="32" />
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+              <span>越窄 (散更開)</span>
+              <span>越寬 (縮成點)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual-Panel Canvases -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Left: 3D Isometric / Diagrammatic Light Path -->
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-200">📐 光路與繞射方向解析</h3>
+              <span class="text-xs text-slate-400">觀察哪個方向被擠窄</span>
+            </div>
+            <div class="canvas-box h-72">
+              <canvas id="canvasLightPath"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Real-time Diffraction Screen -->
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-200">🎯 遠處屏幕實際光斑</h3>
+              <span class="text-xs text-slate-400">物理公式即時演算</span>
+            </div>
+            <div class="canvas-box h-72">
+              <canvas id="canvasScreen"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Intuition Callout Box -->
+        <div id="shapeCallout" class="rounded-xl p-4 bg-gradient-to-r from-cyan-950/70 to-slate-900/90 border border-cyan-500/40 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <div class="text-2xl shrink-0">💡</div>
+          <div class="text-sm md:text-base text-slate-200 leading-relaxed">
+            <strong class="text-cyan-300 text-base md:text-lg block mb-0.5">黃金口訣：哪個方向被擠得越窄，光就往那個方向噴得越開！</strong>
+            <span id="shapeExplainText">
+              現在是「垂直單狹縫 ( | )」：左右方向被擠得非常窄，所以光在<strong class="text-white">水平（左右）方向</strong>發生強烈繞射而散開成一排橫向條紋；而上下方向很寬，幾乎不繞射，所以保持細細一條！
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: 疑問破解 ③ — 為什麼會一亮一暗？中央亮紋為何最寬最亮？
+         ========================================================= -->
+    <section id="sec4" class="scroll-mt-24">
+      <div class="mb-5">
+        <span class="text-amber-400 font-bold text-sm tracking-wider uppercase">Section 04 • 疑問破解 ③</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-0.5">為什麼會一亮一暗？中央亮紋為何最寬最亮？</h2>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 md:p-6 space-y-5">
+        <p class="text-sm md:text-base text-slate-300 leading-relaxed">
+          這是課本<strong class="text-white">圖 4-19(4)</strong> 的動態版！把狹縫想像成擠滿了許多發光的「點波源」，它們發出的子波跑到右邊屏幕的同一點 <strong class="text-amber-300">P</strong> 時，因為走過的距離（波程差）不同，會互相疊加或抵銷：
+        </p>
+
+        <!-- Quick Jump Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button data-p="0" class="p-preset-btn px-4 py-2 rounded-xl text-sm font-bold bg-amber-500/25 text-amber-300 border border-amber-400/70 transition active:scale-95">
+            ★ 中央亮紋 (0)
+          </button>
+          <button data-p="1" class="p-preset-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95">
+            ● 第一暗紋 (ΔL = λ)
+          </button>
+          <button data-p="1.43" class="p-preset-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95">
+            ✦ 第一亮紋
+          </button>
+          <button data-p="2" class="p-preset-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95">
+            ● 第二暗紋 (ΔL = 2λ)
+          </button>
+        </div>
+
+        <!-- Simulator Canvas -->
+        <div class="canvas-box h-80 md:h-96">
+          <canvas id="canvasPathDiff"></canvas>
+        </div>
+
+        <!-- Touch Slider for Point P -->
+        <div class="bg-slate-900/70 rounded-xl p-4 border border-slate-800 space-y-3">
+          <div class="flex justify-between items-center text-sm">
+            <span class="font-bold text-slate-200">拖曳移動屏幕觀察點 P</span>
+            <span id="pPosBadge" class="font-mono font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300">中央亮紋（最寬最亮）</span>
+          </div>
+          <input id="pSlider" type="range" min="-2.5" max="2.5" step="0.01" value="0" class="amber-slider" />
+          <div id="pExplainBox" class="text-sm text-slate-300 leading-relaxed pt-1 border-t border-slate-800">
+            在正中央時，狹縫內所有點波源到 P 點的距離幾乎完全一樣（波程差 = 0），全部子波<strong class="text-emerald-300">同相疊加（建設性干涉）</strong>，所以中央亮紋最亮，而且寬度是其他亮紋的兩倍！
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: 觀念小測驗
+         ========================================================= -->
+    <section id="sec5" class="scroll-mt-24">
+      <div class="mb-5">
+        <span class="text-purple-400 font-bold text-sm tracking-wider uppercase">Section 05 • 隨堂檢測</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white mt-0.5">觀念小測驗：測試看看懂了沒！</h2>
+      </div>
+
+      <div id="quizContainer" class="space-y-5">
+        <!-- Quiz cards will be injected by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    高中物理「七、光的繞射」互動教學網頁 • 專為平板與行動學習設計
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT: ALL ANIMATIONS & INTERACTIVE LOGIC
+       ========================================================= -->
+  <script>
+    // Global Animation State
+    let isPlaying = true;
+    let globalTime = 0;
+
+    // Helper: Crisp Retina Canvas Setup
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, Math.floor(rect.width));
+      const height = Math.max(1, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: width, h: height };
+    }
+
+    // Play/Pause Toggle
+    const toggleAllBtn = document.getElementById('toggleAllAnimBtn');
+    toggleAllBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      toggleAllBtn.textContent = isPlaying ? '⏸ 暫停全部動畫' : '▶ 繼續全部動畫';
+    });
+
+    /* ===========================================================
+       SECTION 1 - CARD 1: 繞射與波長 vs 尺度
+       =========================================================== */
+    const diffState = { mode: 'slit', width: 28, lambda: 24 };
+    const modeSlitBtn = document.getElementById('modeSlitBtn');
+    const modeObsBtn = document.getElementById('modeObsBtn');
+    const diffWidthSlider = document.getElementById('diffWidthSlider');
+    const diffLambdaSlider = document.getElementById('diffLambdaSlider');
+    const diffWidthLabel = document.getElementById('diffWidthLabel');
+    const diffWidthVal = document.getElementById('diffWidthVal');
+    const diffLambdaVal = document.getElementById('diffLambdaVal');
+    const diffStatusBadge = document.getElementById('diffStatusBadge');
+
+    function updateDiffUI() {
+      diffWidthVal.textContent = diffState.width + ' px';
+      diffLambdaVal.textContent = diffState.lambda + ' px';
+      diffWidthLabel.textContent = diffState.mode === 'slit' ? '缺口寬度' : '障礙物寬度';
+
+      const ratio = diffState.lambda / diffState.width;
+      if (ratio >= 0.55) {
+        diffStatusBadge.textContent = '繞射顯著！';
+        diffStatusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (ratio >= 0.3) {
+        diffStatusBadge.textContent = '中度繞射';
+        diffStatusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        diffStatusBadge.textContent = '繞射不明顯';
+        diffStatusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-700/80 text-slate-300 border border-slate-600';
+      }
+    }
+
+    modeSlitBtn.addEventListener('click', () => {
+      diffState.mode = 'slit';
+      modeSlitBtn.className = 'flex-1 py-2 rounded-xl text-sm font-bold bg-cyan-500/25 text-cyan-300 border border-cyan-400/60 transition';
+      modeObsBtn.className = 'flex-1 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 transition';
+      updateDiffUI();
+    });
+    modeObsBtn.addEventListener('click', () => {
+      diffState.mode = 'obstacle';
+      modeObsBtn.className = 'flex-1 py-2 rounded-xl text-sm font-bold bg-cyan-500/25 text-cyan-300 border border-cyan-400/60 transition';
+      modeSlitBtn.className = 'flex-1 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-400 border border-slate-700 hover:text-slate-200 transition';
+      updateDiffUI();
+    });
+    diffWidthSlider.addEventListener('input', (e) => { diffState.width = +e.target.value; updateDiffUI(); });
+    diffLambdaSlider.addEventListener('input', (e) => { diffState.lambda = +e.target.value; updateDiffUI(); });
+    updateDiffUI();
+
+    function drawDiffTank(t) {
+      const canvas = document.getElementById('canvasDiff');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      // Deep teal water background
+      ctx.fillStyle = '#04121d';
+      ctx.fillRect(0, 0, w, h);
+
+      const wallX = w * 0.36;
+      const cy = h * 0.5;
+      const halfW = diffState.width / 2;
+      const lam = diffState.lambda;
+      const speed = 38;
+      const phaseOffset = (t * speed) % lam;
+      const ratio = Math.min(1.5, lam / diffState.width); // diffraction strength
+
+      // 1. Incoming plane waves (left of wallX)
+      ctx.lineWidth = 2.5;
+      for (let x = phaseOffset; x < wallX; x += lam) {
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.78)';
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      // 2. Right side waves
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(wallX, 0, w - wallX, h);
+      ctx.clip();
+
+      if (diffState.mode === 'slit') {
+        // Slit diffraction: flat central portion + curved edges depending on ratio
+        const spreadAngle = Math.min(Math.PI * 0.48, 0.15 + ratio * 1.15);
+        const maxR = w - wallX + 60;
+        for (let r = phaseOffset; r < maxR; r += lam) {
+          const alpha = Math.max(0.15, 0.85 - (r / (w * 1.1)) * 0.55);
+          ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
+          ctx.lineWidth = 2.4;
+
+          if (ratio >= 0.65) {
+            // Almost pure semicircular wave
+            ctx.beginPath();
+            ctx.arc(wallX, cy, r, -spreadAngle, spreadAngle);
+            ctx.stroke();
+          } else {
+            // Straight middle + curved diffraction wings
+            const flatHalf = halfW * (1 - ratio * 0.8);
+            ctx.beginPath();
+            // Top wing arc
+            ctx.arc(wallX, cy - flatHalf, r, -spreadAngle, 0);
+            // Straight center
+            ctx.lineTo(wallX + r, cy + flatHalf);
+            // Bottom wing arc
+            ctx.arc(wallX, cy + flatHalf, r, 0, spreadAngle);
+            ctx.stroke();
+          }
+        }
+      } else {
+        // Obstacle diffraction: plane waves outside + bending into shadow behind obstacle
+        const maxR = w - wallX + 60;
+        const bendStrength = Math.min(1, ratio * 1.25);
+
+        // Draw subtle geometric shadow zone when diffraction is weak
+        if (bendStrength < 0.7) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${(0.7 - bendStrength) * 0.65})`;
+          ctx.fillRect(wallX, cy - halfW, w - wallX, diffState.width);
+        }
+
+        for (let r = phaseOffset; r < maxR; r += lam) {
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+          ctx.lineWidth = 2.4;
+
+          // Top straight wave
+          ctx.beginPath();
+          ctx.moveTo(wallX + r, 0);
+          ctx.lineTo(wallX + r, cy - halfW);
+          ctx.stroke();
+
+          // Bottom straight wave
+          ctx.beginPath();
+          ctx.moveTo(wallX + r, cy + halfW);
+          ctx.lineTo(wallX + r, h);
+          ctx.stroke();
+
+          // Diffracted waves bending into shadow from top & bottom edges
+          const bendAngle = Math.min(Math.PI * 0.45, 0.12 + bendStrength * 0.95);
+          const alphaShadow = 0.25 + bendStrength * 0.5;
+          ctx.strokeStyle = `rgba(52, 211, 153, ${alphaShadow})`;
+          ctx.beginPath();
+          ctx.arc(wallX, cy - halfW, r, 0, bendAngle);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(wallX, cy + halfW, r, -bendAngle, 0);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 3. Draw Barrier / Obstacle
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      if (diffState.mode === 'slit') {
+        ctx.fillRect(wallX - 5, 0, 10, cy - halfW);
+        ctx.strokeRect(wallX - 5, 0, 10, cy - halfW);
+        ctx.fillRect(wallX - 5, cy + halfW, 10, h - (cy + halfW));
+        ctx.strokeRect(wallX - 5, cy + halfW, 10, h - (cy + halfW));
+      } else {
+        ctx.fillRect(wallX - 5, cy - halfW, 10, diffState.width);
+        ctx.strokeRect(wallX - 5, cy - halfW, 10, diffState.width);
+      }
+    }
+
+    /* ===========================================================
+       SECTION 1 - CARD 2: 惠更斯原理與子波
+       =========================================================== */
+    function drawHuygensCard(t) {
+      const canvas = document.getElementById('canvasHuygens');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const wallX = w * 0.28;
+      const cy = h * 0.5;
+      const slitH = h * 0.42;
+      const lam = 32;
+      const speed = 34;
+      const offset = (t * speed) % lam;
+
+      // Incoming plane waves
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 2;
+      for (let x = offset; x < wallX; x += lam) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      // 5 Point sources inside slit
+      const numSources = 5;
+      const sourcesY = [];
+      for (let i = 0; i < numSources; i++) {
+        sourcesY.push(cy - slitH / 2 + (slitH / (numSources - 1)) * i);
+      }
+
+      // Draw expanding semicircular wavelets from each source
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(wallX, 0, w - wallX, h);
+      ctx.clip();
+
+      const maxR = w - wallX + 40;
+      for (let r = offset; r < maxR; r += lam) {
+        const alpha = Math.max(0.08, 0.35 - (r / w) * 0.28);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
+        ctx.lineWidth = 1.2;
+        for (const sy of sourcesY) {
+          ctx.beginPath();
+          ctx.arc(wallX, sy, r, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+        }
+
+        // Highlight the outer envelope (new wavefront) in bright emerald
+        const envAlpha = Math.max(0.2, 0.9 - (r / w) * 0.55);
+        ctx.strokeStyle = `rgba(52, 211, 153, ${envAlpha})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(wallX, sourcesY[0], r, -Math.PI / 2, 0);
+        ctx.lineTo(wallX + r, sourcesY[numSources - 1]);
+        ctx.arc(wallX, sourcesY[numSources - 1], r, 0, Math.PI / 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Barrier walls
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(wallX - 4, 0, 8, cy - slitH / 2 - 4);
+      ctx.fillRect(wallX - 4, cy + slitH / 2 + 4, 8, h - (cy + slitH / 2 + 4));
+
+      // Glowing point sources
+      for (const sy of sourcesY) {
+        ctx.beginPath();
+        ctx.arc(wallX, sy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    /* ===========================================================
+       SECTION 1 - CARD 3: 建設性干涉 vs 破壞性干涉
+       =========================================================== */
+    let phaseDeg = 0;
+    const phaseSlider = document.getElementById('phaseSlider');
+    const phaseVal = document.getElementById('phaseVal');
+    const interfBadge = document.getElementById('interfBadge');
+    const btnConstructive = document.getElementById('btnConstructive');
+    const btnDestructive = document.getElementById('btnDestructive');
+
+    function updatePhaseUI(deg) {
+      phaseDeg = deg;
+      phaseSlider.value = deg;
+      const lamFrac = (deg / 360).toFixed(2);
+      phaseVal.textContent = `${deg}° (${lamFrac} λ)`;
+
+      const distToZero = Math.min(deg, 360 - deg);
+      const distTo180 = Math.abs(deg - 180);
+      if (distToZero <= 30) {
+        interfBadge.textContent = '建設性干涉（亮紋）';
+        interfBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/40';
+      } else if (distTo180 <= 30) {
+        interfBadge.textContent = '破壞性干涉（暗紋）';
+        interfBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 border border-slate-500';
+      } else {
+        interfBadge.textContent = '部分疊加';
+        interfBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    phaseSlider.addEventListener('input', (e) => updatePhaseUI(+e.target.value));
+    btnConstructive.addEventListener('click', () => updatePhaseUI(0));
+    btnDestructive.addEventListener('click', () => updatePhaseUI(180));
+
+    function drawInterfCard(t) {
+      const canvas = document.getElementById('canvasInterf');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cy = h * 0.5;
+      const amp = h * 0.2;
+      const k = 0.045;
+      const omega = 3.2;
+      const phi = (phaseDeg * Math.PI) / 180;
+
+      // Center axis
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
+      ctx.stroke();
+
+      // Wave 1 (Cyan)
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const y = cy - amp * Math.sin(k * x - omega * t);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Wave 2 (Amber)
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const y = cy - amp * Math.sin(k * x - omega * t + phi);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Sum Wave (Bright Pink/White)
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = '#f472b6';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const y1 = amp * Math.sin(k * x - omega * t);
+        const y2 = amp * Math.sin(k * x - omega * t + phi);
+        const y = cy - (y1 + y2);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Legend inside canvas
+      ctx.font = '11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#22d3ee'; ctx.fillText('— 波 1', 10, 18);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText('— 波 2', 62, 18);
+      ctx.fillStyle = '#f472b6'; ctx.fillText('━ 疊加結果', 114, 18);
+    }
+
+    /* ===========================================================
+       SECTION 1 - CARD 4: 生活中的干涉與繞射（結構色）
+       =========================================================== */
+    let viewAngle = 35;
+    const angleSlider = document.getElementById('angleSlider');
+    const angleVal = document.getElementById('angleVal');
+    angleSlider.addEventListener('input', (e) => {
+      viewAngle = +e.target.value;
+      angleVal.textContent = viewAngle + '°';
+    });
+
+    function drawLifeCard(t) {
+      const canvas = document.getElementById('canvasLife');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const hueShift = (viewAngle * 3.8 + t * 12) % 360;
+      const colW = w / 3;
+      const cy = h * 0.46;
+
+      // 1. CD Disc
+      const cdX = colW * 0.5;
+      const cdR = Math.min(colW * 0.36, h * 0.32);
+      const gradCD = ctx.createConicGradient((viewAngle * Math.PI) / 90, cdX, cy);
+      gradCD.addColorStop(0, `hsl(${(hueShift) % 360}, 85%, 60%)`);
+      gradCD.addColorStop(0.25, `hsl(${(hueShift + 90) % 360}, 85%, 60%)`);
+      gradCD.addColorStop(0.5, `hsl(${(hueShift + 180) % 360}, 85%, 60%)`);
+      gradCD.addColorStop(0.75, `hsl(${(hueShift + 270) % 360}, 85%, 60%)`);
+      gradCD.addColorStop(1, `hsl(${(hueShift) % 360}, 85%, 60%)`);
+
+      ctx.beginPath();
+      ctx.arc(cdX, cy, cdR, 0, Math.PI * 2);
+      ctx.fillStyle = gradCD;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cdX, cy, cdR * 0.28, 0, Math.PI * 2);
+      ctx.fillStyle = '#060a14';
+      ctx.fill();
+
+      // 2. Road Oil Slick
+      const oilX = colW * 1.5;
+      const gradOil = ctx.createLinearGradient(oilX - cdR, cy - cdR, oilX + cdR, cy + cdR);
+      gradOil.addColorStop(0, `hsl(${(hueShift + 40) % 360}, 80%, 50%)`);
+      gradOil.addColorStop(0.5, `hsl(${(hueShift + 160) % 360}, 85%, 55%)`);
+      gradOil.addColorStop(1, `hsl(${(hueShift + 290) % 360}, 80%, 50%)`);
+
+      ctx.beginPath();
+      ctx.ellipse(oilX, cy, cdR * 1.15, cdR * 0.72, 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = gradOil;
+      ctx.fill();
+
+      // 3. Hummingbird Feather
+      const feaX = colW * 2.5;
+      const gradFea = ctx.createLinearGradient(feaX - cdR, cy - cdR, feaX + cdR, cy + cdR);
+      gradFea.addColorStop(0, `hsl(${(hueShift + 120) % 360}, 90%, 50%)`);
+      gradFea.addColorStop(0.5, `hsl(${(hueShift + 190) % 360}, 90%, 55%)`);
+      gradFea.addColorStop(1, `hsl(${(hueShift + 260) % 360}, 85%, 45%)`);
+
+      ctx.save();
+      ctx.translate(feaX, cy);
+      ctx.rotate(-0.45);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, cdR * 1.1, cdR * 0.42, 0, 0, Math.PI * 2);
+      ctx.fillStyle = gradFea;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-cdR * 1.1, 0);
+      ctx.lineTo(cdR * 1.1, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      // Labels
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'center';
+      ctx.fillText('光碟片 (繞射)', cdX, h - 14);
+      ctx.fillText('路面油漬 (薄膜干涉)', oilX, h - 14);
+      ctx.fillText('蜂鳥羽毛 (結構色)', feaX, h - 14);
+      ctx.textAlign = 'left';
+    }
+
+    /* ===========================================================
+       SECTION 2: 燈泡 vs 雷射 & 球面波 -> 平面波
+       =========================================================== */
+    function drawBulb(t) {
+      const canvas = document.getElementById('canvasBulb');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const colors = ['#f87171', '#fbbf24', '#34d399', '#60a5fa'];
+
+      // Messy multi-colored spherical waves
+      colors.forEach((col, idx) => {
+        const lam = 22 + idx * 7;
+        const offset = ((t * (38 + idx * 4)) + idx * 13) % lam;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.8;
+        for (let r = offset; r < Math.max(w, h) * 0.7; r += lam) {
+          ctx.globalAlpha = Math.max(0.08, 0.75 - r / (w * 0.75));
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+      ctx.globalAlpha = 1;
+
+      // Bulb core
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    function drawLaser(t) {
+      const canvas = document.getElementById('canvasLaser');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cy = h * 0.5;
+      const beamH = 44;
+      const startX = 46;
+      const lam = 22;
+      const offset = (t * 48) % lam;
+
+      // Laser beam glow
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.fillRect(startX, cy - beamH / 2, w - startX, beamH);
+
+      // Neat parallel wavefronts
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.6;
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 6;
+      for (let x = startX + offset; x < w; x += lam) {
+        ctx.beginPath();
+        ctx.moveTo(x, cy - beamH / 2 + 4);
+        ctx.lineTo(x, cy + beamH / 2 - 4);
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+
+      // Laser emitter box
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(8, cy - 16, 38, 32);
+      ctx.strokeRect(8, cy - 16, 38, 32);
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(42, cy - 6, 6, 12);
+    }
+
+    // Spherical -> Plane wave zoom
+    let zoomVal = 10;
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomLabel = document.getElementById('zoomLabel');
+    zoomSlider.addEventListener('input', (e) => {
+      zoomVal = +e.target.value;
+      if (zoomVal < 35) zoomLabel.textContent = '近距離（明顯球面弧度）';
+      else if (zoomVal < 75) zoomLabel.textContent = '中距離（弧度逐漸拉平）';
+      else zoomLabel.textContent = '遠距離（幾乎變成筆直平面水波！）';
+    });
+
+    function drawSphereToPlane(t) {
+      const canvas = document.getElementById('canvasSphereToPlane');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const cy = h * 0.5;
+      const lam = 24;
+      const offset = (t * 36) % lam;
+      // Source X moves far left as zoomVal increases (making radius huge -> flat lines)
+      const dist = 30 + Math.pow(zoomVal / 100, 2.2) * 1600;
+      const sourceX = w * 0.5 - dist;
+
+      // Draw waves
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+      ctx.lineWidth = 2.4;
+      const startR = Math.max(lam, dist - w * 0.6);
+      const endR = dist + w * 0.65;
+      const firstR = Math.floor(startR / lam) * lam + offset;
+
+      for (let r = firstR; r <= endR; r += lam) {
+        if (r <= 0) continue;
+        ctx.beginPath();
+        ctx.arc(sourceX, cy, r, -0.6, 0.6);
+        ctx.stroke();
+      }
+
+      // Draw point source if visible
+      if (sourceX > -15) {
+        ctx.beginPath();
+        ctx.arc(sourceX, cy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Observation window box
+      const boxW = Math.min(180, w * 0.42);
+      const boxH = h * 0.72;
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(w * 0.5 - boxW / 2, cy - boxH / 2, boxW, boxH);
+      ctx.setLineDash([]);
+
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('狹縫觀察區', w * 0.5 - boxW / 2 + 8, cy - boxH / 2 + 18);
+    }
+
+    /* ===========================================================
+       SECTION 3: HERO LAB — 狹縫形狀與光斑實驗
+       =========================================================== */
+    const heroState = {
+      shape: 'vertical', // 'vertical' | 'horizontal' | 'pinhole'
+      color: 'green',    // 'red' | 'green' | 'violet'
+      width: 32          // 15..100
+    };
+
+    const laserColors = {
+      red:    { hex: '#ff3b5c', rgb: [255, 59, 92],   lambdaRel: 1.22 },
+      green:  { hex: '#10b981', rgb: [16, 235, 135],  lambdaRel: 1.00 },
+      violet: { hex: '#a855f7', rgb: [168, 85, 247],  lambdaRel: 0.76 }
+    };
+
+    const shapeBtns = document.querySelectorAll('.shape-btn');
+    const colorBtns = document.querySelectorAll('.color-btn');
+    const slitWidthSlider = document.getElementById('slitWidthSlider');
+    const slitWidthText = document.getElementById('slitWidthText');
+    const shapeExplainText = document.getElementById('shapeExplainText');
+
+    function updateHeroUI() {
+      // Width label
+      if (heroState.width < 35) slitWidthText.textContent = '極窄（強烈繞射、條紋寬）';
+      else if (heroState.width < 68) slitWidthText.textContent = '適中（清楚亮暗條紋）';
+      else slitWidthText.textContent = '較寬（繞射減弱、縮回光點）';
+
+      // Explanation text
+      if (heroState.shape === 'vertical') {
+        shapeExplainText.innerHTML = '現在是「<strong class="text-cyan-300">垂直單狹縫 ( | )</strong>」：左右方向被擠得非常窄，所以光在<strong class="text-white">水平（左右）方向</strong>強烈繞射散開成橫向條紋；上下方向很寬，幾乎不繞射！';
+      } else if (heroState.shape === 'horizontal') {
+        shapeExplainText.innerHTML = '現在是「<strong class="text-cyan-300">水平單狹縫 ( — )</strong>」：上下方向被擠得非常窄，所以光改成往<strong class="text-white">垂直（上下）方向</strong>強烈繞射，屏幕出現直向條紋！';
+      } else {
+        shapeExplainText.innerHTML = '現在是「<strong class="text-cyan-300">單點圓孔 ( • )</strong>」：上下左右每個方向都被擠得很窄，所以光往<strong class="text-white">360° 全方向</strong>繞射，在屏幕形成同心圓光環（艾里斑 Airy Disk）！';
+      }
+    }
+
+    shapeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        heroState.shape = btn.dataset.shape;
+        shapeBtns.forEach(b => {
+          b.className = 'shape-btn py-2.5 px-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95';
+        });
+        btn.className = 'shape-btn py-2.5 px-2 rounded-xl text-sm font-bold bg-cyan-500/25 text-cyan-300 border border-cyan-400/70 transition active:scale-95';
+        updateHeroUI();
+        drawHeroScreen();
+      });
+    });
+
+    colorBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        heroState.color = btn.dataset.color;
+        colorBtns.forEach(b => {
+          const c = b.dataset.color;
+          const txt = c === 'red' ? 'text-rose-400' : c === 'green' ? 'text-emerald-400' : 'text-violet-400';
+          b.className = `color-btn py-2 rounded-xl text-xs font-bold bg-slate-800 ${txt} border border-slate-700 transition`;
+        });
+        const activeStyle = heroState.color === 'red'
+          ? 'bg-rose-500/25 text-rose-300 border-rose-400/70'
+          : heroState.color === 'green'
+          ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/70'
+          : 'bg-violet-500/25 text-violet-300 border-violet-400/70';
+        btn.className = `color-btn py-2 rounded-xl text-xs font-bold border transition ${activeStyle}`;
+        drawHeroScreen();
+      });
+    });
+
+    slitWidthSlider.addEventListener('input', (e) => {
+      heroState.width = +e.target.value;
+      updateHeroUI();
+      drawHeroScreen();
+    });
+
+    // Accurate Bessel J1(x) approximation for Airy Disk
+    function besselJ1(x) {
+      const ax = Math.abs(x);
+      if (ax < 8.0) {
+        const y = x * x;
+        const ans1 = x * (72362614232.0 + y * (-7895059235.0 + y * (242396853.1 + y * (-2972611.439 + y * (15704.48260 + y * (-30.16036606))))));
+        const ans2 = 144725228442.0 + y * (2300535178.0 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y * 1.0))));
+        return ans1 / ans2;
+      } else {
+        const z = 8.0 / ax;
+        const y = z * z;
+        const xx = ax - 2.356194491;
+        const ans1 = 1.0 + y * (0.183105e-2 + y * (-0.3516396496e-4 + y * (0.2457520174e-5 + y * (-0.240337019e-6))));
+        const ans2 = 0.04687499995 + y * (-0.2002690873e-3 + y * (0.8449199096e-5 + y * (-0.88228987e-6 + y * 0.105787412e-6)));
+        const ans = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * ans1 - z * Math.sin(xx) * ans2);
+        return x < 0 ? -ans : ans;
+      }
+    }
+
+    // Left Hero Canvas: Light Path & Direction Diagram
+    function drawHeroLightPath(t) {
+      const canvas = document.getElementById('canvasLightPath');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const col = laserColors[heroState.color].hex;
+      const plateX = w * 0.42;
+      const cy = h * 0.5;
+      const pulse = Math.sin(t * 4) * 4;
+
+      // Incoming laser beam
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(20, cy);
+      ctx.lineTo(plateX, cy);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Emitter label
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px "Noto Sans TC", sans-serif';
+      ctx.fillText('雷射光', 22, cy - 12);
+
+      // Aperture Plate (tilted 3D-like parallelogram)
+      const pW = 28;
+      const pH = 120;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(plateX - pW / 2, cy - pH / 2 - 12);
+      ctx.lineTo(plateX + pW / 2, cy - pH / 2 + 12);
+      ctx.lineTo(plateX + pW / 2, cy + pH / 2 + 12);
+      ctx.lineTo(plateX - pW / 2, cy + pH / 2 - 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw the aperture opening on the plate
+      ctx.fillStyle = '#060a14';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5;
+      const aScale = heroState.width / 100;
+      if (heroState.shape === 'vertical') {
+        const sw = 3 + aScale * 6;
+        ctx.fillRect(plateX - sw / 2, cy - 34, sw, 68);
+        ctx.strokeRect(plateX - sw / 2, cy - 34, sw, 68);
+      } else if (heroState.shape === 'horizontal') {
+        const sh = 3 + aScale * 6;
+        ctx.beginPath();
+        ctx.moveTo(plateX - 11, cy - sh / 2 - 8);
+        ctx.lineTo(plateX + 11, cy - sh / 2 + 8);
+        ctx.lineTo(plateX + 11, cy + sh / 2 + 8);
+        ctx.lineTo(plateX - 11, cy + sh / 2 - 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const r = 3 + aScale * 6;
+        ctx.beginPath();
+        ctx.arc(plateX, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Outgoing diffracted fan
+      const spread = (1.15 - aScale * 0.75) * laserColors[heroState.color].lambdaRel;
+      const endX = w - 24;
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(plateX, cy, endX, cy);
+      grad.addColorStop(0, col);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.28;
+
+      if (heroState.shape === 'vertical') {
+        // Spreads horizontally (drawn as perspective cone widening along perspective axis)
+        ctx.beginPath();
+        ctx.moveTo(plateX, cy);
+        ctx.lineTo(endX, cy - 22 - spread * 55);
+        ctx.lineTo(endX, cy + 22 + spread * 55);
+        ctx.closePath();
+        ctx.fill();
+      } else if (heroState.shape === 'horizontal') {
+        ctx.beginPath();
+        ctx.moveTo(plateX, cy);
+        ctx.lineTo(endX, cy - 22 - spread * 55);
+        ctx.lineTo(endX, cy + 22 + spread * 55);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(plateX, cy);
+        ctx.lineTo(endX, cy - 25 - spread * 52);
+        ctx.lineTo(endX, cy + 25 + spread * 52);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Animated direction arrows & clear Chinese callouts
+      ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#38bdf8';
+      const arrowX = w * 0.72;
+      if (heroState.shape === 'vertical') {
+        ctx.fillText('← 左右被擠窄：往水平散開 →', plateX + 20, 30);
+        // Horizontal double arrow
+        const aw = 26 + spread * 24 + pulse;
+        drawDoubleArrow(ctx, arrowX - aw, cy, arrowX + aw, cy, '#38bdf8');
+      } else if (heroState.shape === 'horizontal') {
+        ctx.fillText('↕ 上下被擠窄：往垂直散開', plateX + 24, 30);
+        const ah = 24 + spread * 24 + pulse;
+        drawDoubleArrow(ctx, arrowX, cy - ah, arrowX, cy + ah, '#38bdf8');
+      } else {
+        ctx.fillText('✦ 全方向被擠窄：360° 散開', plateX + 24, 30);
+        const ar = 20 + spread * 20 + pulse;
+        drawDoubleArrow(ctx, arrowX - ar, cy, arrowX + ar, cy, '#38bdf8');
+        drawDoubleArrow(ctx, arrowX, cy - ar, arrowX, cy + ar, '#38bdf8');
+      }
+    }
+
+    function drawDoubleArrow(ctx, x1, y1, x2, y2, color) {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = 8;
+      // End head
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - 0.4), y2 - head * Math.sin(angle - 0.4));
+      ctx.lineTo(x2 - head * Math.cos(angle + 0.4), y2 - head * Math.sin(angle + 0.4));
+      ctx.closePath();
+      ctx.fill();
+      // Start head
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + head * Math.cos(angle - 0.4), y1 + head * Math.sin(angle - 0.4));
+      ctx.lineTo(x1 + head * Math.cos(angle + 0.4), y1 + head * Math.sin(angle + 0.4));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Right Hero Canvas: Accurate Physics Diffraction Screen
+    function drawHeroScreen() {
+      const canvas = document.getElementById('canvasScreen');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.fillStyle = '#03060c';
+      ctx.fillRect(0, 0, w, h);
+
+      const { rgb, lambdaRel } = laserColors[heroState.color];
+      // Scale factor: narrower width -> smaller k -> wider pattern!
+      const k = (heroState.width / 100) * 0.16 / lambdaRel;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      if (heroState.shape === 'vertical') {
+        // Horizontal diffraction pattern: I(x) = sinc^2(k * dx)
+        const bandH = 38;
+        for (let x = 0; x < w; x++) {
+          const dx = x - cx;
+          const beta = k * dx;
+          const sinc = Math.abs(beta) < 1e-4 ? 1 : Math.sin(beta) / beta;
+          // Boost secondary maxima slightly with gamma so students can see them clearly
+          const intensity = Math.pow(sinc * sinc, 0.55);
+          if (intensity > 0.01) {
+            const grad = ctx.createLinearGradient(x, cy - bandH, x, cy + bandH);
+            grad.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+            grad.addColorStop(0.5, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${intensity})`);
+            grad.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, cy - bandH, 1.5, bandH * 2);
+          }
+        }
+      } else if (heroState.shape === 'horizontal') {
+        // Vertical diffraction pattern: I(y) = sinc^2(k * dy)
+        const bandW = 38;
+        for (let y = 0; y < h; y++) {
+          const dy = y - cy;
+          const beta = k * dy;
+          const sinc = Math.abs(beta) < 1e-4 ? 1 : Math.sin(beta) / beta;
+          const intensity = Math.pow(sinc * sinc, 0.55);
+          if (intensity > 0.01) {
+            const grad = ctx.createLinearGradient(cx - bandW, y, cx + bandW, y);
+            grad.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+            grad.addColorStop(0.5, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${intensity})`);
+            grad.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(cx - bandW, y, bandW * 2, 1.5);
+          }
+        }
+      } else {
+        // Circular pinhole: Airy Disk I(r) = (2 * J1(kr) / (kr))^2
+        const maxR = Math.min(w, h) * 0.48;
+        for (let r = maxR; r >= 0; r -= 1.2) {
+          const kr = k * r * 1.15;
+          const val = kr < 1e-4 ? 1 : (2 * besselJ1(kr)) / kr;
+          const intensity = Math.pow(val * val, 0.48);
+          if (intensity > 0.015) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${intensity})`;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Subtle screen label
+      ctx.font = '11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.7)';
+      const tag = heroState.shape === 'vertical' ? '橫向繞射條紋（中央亮紋最寬）'
+                : heroState.shape === 'horizontal' ? '直向繞射條紋（中央亮紋最寬）'
+                : '同心圓艾里斑 (Airy Disk)';
+      ctx.fillText(tag, 12, h - 12);
+    }
+
+    /* ===========================================================
+       SECTION 4: 惠更斯原理與亮暗條紋（波程差模擬）
+       =========================================================== */
+    let pOrder = 0; // -2.5 to 2.5 (in units of wavelength path difference across full slit)
+    const pSlider = document.getElementById('pSlider');
+    const pPosBadge = document.getElementById('pPosBadge');
+    const pExplainBox = document.getElementById('pExplainBox');
+    const pPresetBtns = document.querySelectorAll('.p-preset-btn');
+
+    function updatePUI(val) {
+      pOrder = val;
+      pSlider.value = val;
+      const absP = Math.abs(val);
+
+      if (absP < 0.15) {
+        pPosBadge.textContent = '中央亮紋（最寬最亮）';
+        pPosBadge.className = 'font-mono font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        pExplainBox.innerHTML = '在正中央時，狹縫內所有點波源到 P 點的距離幾乎完全一樣（波程差 = 0），全部子波<strong class="text-emerald-300">同相疊加（建設性干涉）</strong>，所以中央亮紋最亮，而且寬度是其他亮紋的兩倍！';
+      } else if (Math.abs(absP - 1) < 0.15) {
+        pPosBadge.textContent = '第一暗紋（ΔL = 1λ）';
+        pPosBadge.className = 'font-mono font-bold px-2.5 py-0.5 rounded bg-slate-700 text-slate-300';
+        pExplainBox.innerHTML = '當最上面與最下面點波源的波程差剛好是 <strong class="text-white">1 個波長 (λ)</strong> 時，上半部與下半部的點波源剛好「兩兩配對」，每一對都相差 <strong class="text-rose-300">半個波長 (λ/2)</strong>，峰遇谷完全抵銷 → 形成<strong>全黑的暗紋</strong>！';
+      } else if (Math.abs(absP - 1.43) < 0.18) {
+        pPosBadge.textContent = '第一亮紋（次亮紋）';
+        pPosBadge.className = 'font-mono font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300';
+        pExplainBox.innerHTML = '當波程差約為 <strong class="text-amber-300">1.5 個波長</strong>時，三分之二的狹縫互相抵銷，只剩下三分之一的子波沒被抵銷，所以會出現亮紋，但亮度比中央亮紋暗很多！';
+      } else if (Math.abs(absP - 2) < 0.15) {
+        pPosBadge.textContent = '第二暗紋（ΔL = 2λ）';
+        pPosBadge.className = 'font-mono font-bold px-2.5 py-0.5 rounded bg-slate-700 text-slate-300';
+        pExplainBox.innerHTML = '波程差為 <strong class="text-white">2 個波長 (2λ)</strong> 時，狹縫可分成四等分，兩兩相差半個波長再次全部抵銷 → 形成第二暗紋！';
+      } else {
+        pPosBadge.textContent = `波程差 ΔL = ${absP.toFixed(2)} λ`;
+        pPosBadge.className = 'font-mono font-bold px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+        pExplainBox.innerHTML = '觀察兩條發亮色線（上半部點波源 vs 下半部點波源）到達 P 點時的波峰與波谷位置：對齊就會變亮，錯開就會變暗！';
+      }
+    }
+
+    pSlider.addEventListener('input', (e) => updatePUI(+e.target.value));
+    pPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        updatePUI(+btn.dataset.p);
+        pPresetBtns.forEach(b => {
+          b.className = 'p-preset-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition active:scale-95';
+        });
+        btn.className = 'p-preset-btn px-4 py-2 rounded-xl text-sm font-bold bg-amber-500/25 text-amber-300 border border-amber-400/70 transition active:scale-95';
+      });
+    });
+
+    function drawPathDiffSim(t) {
+      const canvas = document.getElementById('canvasPathDiff');
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const slitX = w * 0.14;
+      const screenX = w * 0.72;
+      const cy = h * 0.5;
+      const slitH = Math.min(110, h * 0.36);
+
+      // Map pOrder (-2.5 .. 2.5) to Y on screen
+      const maxOffset = h * 0.42;
+      const targetY = cy - (pOrder / 2.5) * maxOffset;
+
+      // 1. Draw Slit Barrier
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(slitX - 5, 0, 10, cy - slitH / 2);
+      ctx.fillRect(slitX - 5, cy + slitH / 2, 10, h - (cy + slitH / 2));
+
+      // 6 point sources inside slit
+      const numS = 6;
+      const sourcesY = [];
+      for (let i = 0; i < numS; i++) {
+        sourcesY.push(cy - slitH / 2 + 8 + ((slitH - 16) / (numS - 1)) * i);
+      }
+
+      // 2. Draw faint rays from all sources to P
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.lineWidth = 1;
+      for (const sy of sourcesY) {
+        ctx.beginPath();
+        ctx.moveTo(slitX, sy);
+        ctx.lineTo(screenX, targetY);
+        ctx.stroke();
+      }
+
+      // 3. Draw animated sine waves along Pair 1 (top source #0) & Pair 2 (middle-bottom source #3)
+      // Their path difference is exactly (pOrder / 2) wavelengths!
+      drawWaveRay(ctx, slitX, sourcesY[0], screenX, targetY, t, 0, '#22d3ee');
+      drawWaveRay(ctx, slitX, sourcesY[3], screenX, targetY, t, (pOrder * 0.5) * Math.PI * 2, '#fbbf24');
+
+      // Glowing point sources
+      sourcesY.forEach((sy, idx) => {
+        ctx.beginPath();
+        ctx.arc(slitX, sy, idx === 0 || idx === 3 ? 4.5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = idx === 0 ? '#22d3ee' : idx === 3 ? '#fbbf24' : '#94a3b8';
+        ctx.fill();
+      });
+
+      // 4. Draw Screen Bar + Intensity Strip + Intensity Curve
+      const stripX = screenX + 6;
+      const stripW = 24;
+      const curveX = stripX + stripW + 10;
+      const curveMaxW = w - curveX - 16;
+
+      // Intensity strip & curve
+      ctx.beginPath();
+      for (let y = 10; y < h - 10; y++) {
+        const ord = ((cy - y) / maxOffset) * 2.5;
+        const beta = Math.PI * ord;
+        const sinc = Math.abs(beta) < 1e-4 ? 1 : Math.sin(beta) / beta;
+        const I = sinc * sinc;
+
+        // Bright/Dark strip
+        const visualI = Math.pow(I, 0.55);
+        ctx.fillStyle = `rgba(16, 235, 135, ${visualI})`;
+        ctx.fillRect(stripX, y, stripW, 1.5);
+
+        // Curve point
+        const cxPt = curveX + I * curveMaxW;
+        if (y === 10) ctx.moveTo(cxPt, y); else ctx.lineTo(cxPt, y);
+      }
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Screen line
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(screenX, 10);
+      ctx.lineTo(screenX, h - 10);
+      ctx.stroke();
+
+      // Target Point P marker
+      ctx.beginPath();
+      ctx.arc(screenX, targetY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#fb7185';
+      ctx.shadowColor = '#fb7185';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#fb7185';
+      ctx.fillText('P', screenX - 18, targetY + 4);
+
+      // Labels
+      ctx.font = '11px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('單狹縫', slitX - 18, 18);
+      ctx.fillText('屏幕條紋', stripX - 6, 18);
+      ctx.fillText('亮度分布', curveX + 4, 18);
+    }
+
+    function drawWaveRay(ctx, x1, y1, x2, y2, t, phaseShift, color) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const nx = -Math.sin(angle);
+      const ny = Math.cos(angle);
+      const lam = 26;
+      const amp = 7;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const steps = Math.floor(dist / 3);
+      for (let i = 0; i <= steps; i++) {
+        const s = (i / steps) * dist;
+        // Phase at arrival (s = dist) depends on phaseShift
+        const phase = ((s - dist) / lam) * Math.PI * 2 - t * 4.5 + phaseShift;
+        const offset = Math.sin(phase) * amp;
+        const px = x1 + (dx / dist) * s + nx * offset;
+        const py = y1 + (dy / dist) * s + ny * offset;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    /* ===========================================================
+       SECTION 5: 觀念小測驗 (Interactive Quiz)
+       =========================================================== */
+    const quizData = [
+      {
+        q: '1. 將雷射光垂直照射在「垂直放置的單狹縫 ( | )」上，遠處屏幕會出現什麼方向的光條紋？如果把狹縫再調得更窄，條紋會怎麼變？',
+        options: [
+          '出現垂直條紋；狹縫越窄，條紋越窄',
+          '出現水平（橫向）條紋；狹縫越窄，條紋散得越開、越寬！',
+          '出現水平條紋；狹縫越窄，條紋縮得越細',
+          '只會出現一個跟狹縫一樣的垂直光點'
+        ],
+        answer: 1,
+        explain: '答對了！記住口訣「哪個方向被擠得越窄，光就往那個方向噴得越開」。垂直狹縫左右很窄，所以往水平方向強烈繞射；狹縫越窄，繞射越明顯，條紋就越寬！'
+      },
+      {
+        q: '2. 如果把單狹縫換成一個極小的「單點圓孔 ( • )」，雷射光通過後在屏幕上會看到什麼圖案？',
+        options: [
+          '十字形的光芒',
+          '一排水平亮暗條紋',
+          '同心圓狀的亮暗光環（艾里斑）',
+          '完全沒有光通過'
+        ],
+        answer: 2,
+        explain: '沒錯！因為圓孔在 360° 每個方向都被擠得很窄，光往四面八方均勻繞射，所以會形成中央最亮、外圍一圈圈的同心圓光環（艾里斑）。'
+      },
+      {
+        q: '3. 單狹縫繞射實驗中，為什麼需要用「雷射光」，而屏幕上的「暗紋」又是怎麼形成的？',
+        options: [
+          '雷射光能量大；暗紋是因為狹縫擋住了光',
+          '雷射光具單色性與同調性；暗紋是狹縫內各點波源發出的子波發生「破壞性干涉」互相抵銷！',
+          '雷射光不會繞射；暗紋是因為空氣吸收了光',
+          '一般手電筒也可以做出一模一樣清晰的單色條紋'
+        ],
+        answer: 1,
+        explain: '完全正確！雷射光波長單一且同調，才能產生穩定的干涉；根據惠更斯原理，暗紋處正是狹縫內子波到達時波峰遇波谷（破壞性干涉）完全抵銷的結果！'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      quizData.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-card rounded-2xl p-5 space-y-4';
+        card.innerHTML = `
+          <h3 class="text-base md:text-lg font-bold text-white leading-snug">${item.q}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="qOpts-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt text-left p-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-sm md:text-base text-slate-200 transition active:scale-[0.98]">
+                <span class="font-mono font-bold text-cyan-400 mr-2">${String.fromCharCode(65 + oIdx)}.</span>${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="qFeedback-${qIdx}" class="hidden rounded-xl p-3.5 text-sm leading-relaxed"></div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qIdx = +btn.dataset.q;
+          const oIdx = +btn.dataset.o;
+          const item = quizData[qIdx];
+          const feedback = document.getElementById(`qFeedback-${qIdx}`);
+          const opts = document.querySelectorAll(`#qOpts-${qIdx} .quiz-opt`);
+
+          opts.forEach((b, idx) => {
+            b.className = 'quiz-opt text-left p-3.5 rounded-xl border text-sm md:text-base transition ' +
+              (idx === item.answer
+                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold'
+                : idx === oIdx
+                ? 'bg-rose-500/20 border-rose-400 text-rose-200'
+                : 'bg-slate-900/60 border-slate-800 text-slate-500');
+          });
+
+          feedback.classList.remove('hidden');
+          if (oIdx === item.answer) {
+            feedback.className = 'rounded-xl p-3.5 text-sm leading-relaxed bg-emerald-950/70 border border-emerald-500/40 text-emerald-200';
+            feedback.innerHTML = `✅ <strong>太棒了！</strong> ${item.explain}`;
+          } else {
+            feedback.className = 'rounded-xl p-3.5 text-sm leading-relaxed bg-rose-950/70 border border-rose-500/40 text-rose-200';
+            feedback.innerHTML = `❌ <strong>再想想看喔！</strong> 正確答案是 <strong>${String.fromCharCode(65 + item.answer)}</strong>。${item.explain}`;
+          }
+        });
+      });
+    }
+
+    /* ===========================================================
+       MAIN ANIMATION LOOP & RESIZE HANDLING
+       =========================================================== */
+    let lastTimestamp = 0;
+    function animateLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        globalTime += dt;
+      }
+
+      drawDiffTank(globalTime);
+      drawHuygensCard(globalTime);
+      drawInterfCard(globalTime);
+      drawLifeCard(globalTime);
+      drawBulb(globalTime);
+      drawLaser(globalTime);
+      drawSphereToPlane(globalTime);
+      drawHeroLightPath(globalTime);
+      drawPathDiffSim(globalTime);
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      drawHeroScreen();
+    });
+
+    window.onload = function () {
+      renderQuiz();
+      updateHeroUI();
+      drawHeroScreen();
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+</body>
+</html>

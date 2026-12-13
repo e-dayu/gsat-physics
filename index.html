@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f7f9">
+<meta property="og:title" content="物理互動教室">
+<meta property="og:description" content="高中物理互動視覺化：拖曳滑桿、看動畫，把課本的抽象圖變成看得見的現象。">
+<script>
+// 讓 LINE 用外部瀏覽器開啟：網址一律帶 openExternalBrowser=1
+(function () {
+  try {
+    var u = new URL(location.href);
+    if (u.protocol === 'file:' || u.searchParams.get('openExternalBrowser') === '1') return;
+    u.searchParams.set('openExternalBrowser', '1');
+    if (/\bLine\//i.test(navigator.userAgent)) location.replace(u.href);
+    else history.replaceState(null, '', u.href);
+  } catch (e) { /* 舊瀏覽器略過 */ }
+})();
+</script>
+<title>物理互動教室</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #1f2430; --muted: #667085; --line: #d9dde5; --bg: #f6f7f9; --card: #ffffff;
+  --blue: #1d4ed8; --red: #b42318; --green: #067647; --violet: #5b3cc4; --violet-bg: #f3f0ff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
+  font-size: 18px; line-height: 1.85;
+}
+main { max-width: 820px; margin: 0 auto; padding: 20px 16px 56px; }
+a { color: var(--blue); }
+h1 { font-size: 1.5rem; line-height: 1.4; margin: 4px 0 6px; }
+h2 { font-size: 1.12rem; margin: 22px 0 8px; line-height: 1.5; }
+p { margin: 8px 0; }
+ol { margin: 8px 0; padding-left: 1.5em; }
+li { margin: 4px 0; }
+.small { font-size: .88rem; color: var(--muted); }
+
+.qlist { list-style: none; padding: 0; margin: 14px 0; }
+.qlist li { margin: 8px 0; }
+.qlist a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 14px; min-height: 48px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; }
+.qlist a:hover { border-color: var(--blue); }
+.qlist .qno { font-weight: 700; color: var(--blue); }
+.qlist .qt { font-weight: 700; flex: 1; }
+.qlist .qu { font-size: .85rem; color: var(--muted); }
+.prio { font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; color: #fff; white-space: nowrap; }
+.prio.must { background: var(--red); }
+.prio.keep { background: var(--green); }
+
+section {
+  background: var(--card); border: 1px solid var(--line); border-left-width: 5px;
+  border-radius: 8px; padding: 14px 18px; margin: 14px 0;
+}
+section.drill { border-left-color: var(--violet); background: var(--violet-bg); }
+section.drill h2 { color: var(--violet); margin-top: 0; }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  section { padding: 12px 13px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>物理互動教室</h1>
+<p class="small">高中物理．互動視覺化實驗室</p>
+
+<h2>七、光的繞射</h2>
+<ul class="qlist">
+  <li><a href="光的繞射.html?openExternalBrowser=1#sec1"><span class="qno">繞射-1</span><span class="qt">課本名詞動態圖鑑</span><span class="qu">繞射與波長 vs 缺口尺度、惠更斯原理與子波、建設性／破壞性干涉、生活中的結構色</span></a></li>
+  <li><a href="光的繞射.html?openExternalBrowser=1#sec2"><span class="qno">繞射-2</span><span class="qt">雷射光有什麼特別？為何課本用水波畫，不是球面波？</span><span class="qu">燈泡點光源 vs 雷射光、球面波走遠了就變成平面波</span></a></li>
+  <li><a href="光的繞射.html?openExternalBrowser=1#sec3"><span class="qno">繞射-3</span><span class="qt">垂直狹縫為何出現「橫向」光？換成橫縫或圓孔呢？</span><span class="qu">狹縫形狀實驗：光路與繞射方向、遠處屏幕實際光斑</span><span class="prio must">核心實驗</span></a></li>
+  <li><a href="光的繞射.html?openExternalBrowser=1#sec4"><span class="qno">繞射-4</span><span class="qt">為什麼會一亮一暗？中央亮紋為何最寬最亮？</span><span class="qu">移動屏幕上的點，看兩條光的路徑差決定亮紋或暗紋</span></a></li>
+  <li><a href="光的繞射.html?openExternalBrowser=1#sec5"><span class="qno">繞射-5</span><span class="qt">觀念小測驗：測試看看懂了沒！</span><span class="qu">隨堂檢測，選完立刻看解析</span><span class="prio keep">隨堂檢測</span></a></li>
+</ul>
+
+<section class="drill">
+<h2>怎麼用</h2>
+<ol>
+  <li>先照順序看 1～4，每一區都<b>拖拖看滑桿、按按看按鈕</b>，邊看動畫邊對照課本的圖。</li>
+  <li>看到「疑問破解」的標題，先自己想答案，再看動畫驗證。</li>
+  <li>最後做第 5 區的小測驗，錯的題目回到對應的區再看一次。</li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>
